@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="UTF-8">
+<title>Quiz 200 Χρόνια Ερμούπολης</title>
+
+<style>
+body{
+  margin:0;
+  font-family: Arial, sans-serif;
+  background:#e6e6e6;
+  display:flex;
+  justify-content:center;
+  padding:40px 0;
+  color:#fff;
+}
+
+#quiz-container{
+  position:relative;
+  width:1080px;
+  border-radius:15px;
+  overflow:hidden;
+  box-shadow:0 0 25px rgba(0,0,0,0.5);
+}
+
+.bg-image img{
+  width:100%;
+  display:block;
+  filter:brightness(0.55);
+}
+
+.content{
+  position:absolute;
+  top:0;
+  left:0;
+  width:100%;
+  height:100%;
+  padding:30px;
+  box-sizing:border-box;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+}
+
+h1{
+  margin-bottom:20px;
+  font-size:2em;
+  text-align:center;
+  text-shadow:0 2px 6px rgba(0,0,0,0.6);
+}
+
+/* FUN FACT */
+#funFact{
+  margin-top:30px;
+  padding:18px 25px;
+  background:linear-gradient(135deg, rgba(0,0,0,0.35), rgba(0,0,0,0.55));
+  border-radius:12px;
+  font-size:1.05em;
+  text-align:center;
+  max-width:650px;
+  cursor:pointer;
+  backdrop-filter:blur(6px);
+  border:1px solid rgba(255,255,255,0.15);
+  box-shadow:0 10px 25px rgba(0,0,0,0.4);
+  transition:all 0.3s ease;
+}
+
+#funFact:hover{
+  transform:translateY(-3px);
+}
+
+.fact-title{
+  font-size:0.85em;
+  opacity:0.7;
+  margin-bottom:6px;
+}
+
+/* QUIZ */
+#progress{ margin-bottom:10px; opacity:0.8; }
+#quizBox{ transition:opacity 0.2s ease; width:100%; }
+
+.question{ font-size:1.35em; margin-bottom:15px; }
+
+.options label{
+  display:block;
+  margin-bottom:12px;
+  padding:10px;
+  border-radius:6px;
+  cursor:pointer;
+  font-size:1.15em;
+}
+
+.options label:hover{ background:rgba(255,255,255,0.08); }
+
+.options input[type="radio"]:checked + span{
+  background:rgba(46,196,182,0.35);
+  display:block;
+  padding:10px;
+  border-radius:6px;
+}
+
+button{
+  padding:10px 20px;
+  font-size:1.1em;
+  background:#2ec4b6;
+  border:none;
+  border-radius:8px;
+  cursor:pointer;
+}
+
+button:hover{ transform:scale(1.05); }
+
+button:disabled{
+  background:#888;
+  cursor:not-allowed;
+}
+
+.result{ margin-top:20px; }
+
+.result h2{
+  font-size:2em;
+  color:#ffe08a;
+}
+</style>
+</head>
+
+<body>
+
+<div id="quiz-container">
+  <div class="bg-image">
+    <img src="ermoupoli_montage.png">
+  </div>
+
+  <div class="content">
+
+    <!-- LOBBY -->
+    <div id="lobby">
+      <h1>Ερμούπολη: 200 Χρόνια Ιστορίας σε 10 Ερωτήσεις</h1>
+      <button onclick="startQuiz()">Έναρξη</button>
+
+      <div id="funFact" onclick="nextFact()">
+        <div class="fact-title">ΤΟ ΓΝΩΡΙΖΕΣ;</div>
+        <div id="factText">Η Σύρος είναι διοικητική πρωτεύουσα των Κυκλάδων.</div>
+      </div>
+    </div>
+
+    <!-- QUIZ -->
+    <div id="quizArea" style="display:none; width:100%;">
+      <h1>Ερμούπολη: 200 Χρόνια Ιστορίας σε 10 Ερωτήσεις</h1>
+      <div id="progress"></div>
+      <div id="quizBox"></div>
+
+      <div style="margin-top:15px;">
+        <button id="nextBtn" onclick="nextQuestion()" disabled>Επόμενη</button>
+      </div>
+
+      <div class="result" id="result"></div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+/* FUN FACTS */
+const facts=[
+"Η Σύρος είναι διοικητική πρωτεύουσα των Κυκλάδων.",
+"Η Ερμούπολη πήρε το όνομά της από τον θεό Ερμή.",
+"Το Θέατρο Απόλλων είναι εμπνευσμένο από ιταλικά θέατρα.",
+"Η Άνω Σύρος είναι μεσαιωνικός οικισμός.",
+"Η Σύρος υπήρξε εμπορικό κέντρο τον 19ο αιώνα.",
+"Τα λουκούμια Σύρου είναι διάσημα σε όλη την Ελλάδα.",
+"Η Σύρος έχει έντονη πολιτιστική ζωή."
+];
+
+let factIndex=0;
+function nextFact(){
+  factIndex=(factIndex+1)%facts.length;
+  document.getElementById("factText").innerText=facts[factIndex];
+}
+setInterval(nextFact,5000);
+
+/* QUESTIONS */
+const questions=[
+{q:"Ποια ιστορική συγκυρία οδήγησε στη δημιουργία της Ερμούπολης;", options:["Η απελευθέρωση της Σύρου","Η άφιξη προσφύγων μετά τις σφαγές της Χίου το 1822","Η ίδρυση βασιλικού λιμανιού"], answer:1},
+{q:"Ποιος αρχιτέκτονας σχεδίασε το Δημαρχείο;", options:["Ernst Ziller","Theophilos Hansen","Alexandros Tombazis"], answer:0},
+{q:"Πότε εγκαινιάστηκε το Θέατρο Απόλλων;", options:["1864","1875","1890"], answer:0},
+{q:"Ποια ήταν η κύρια οικονομική δραστηριότητα;", options:["Ναυπηγεία και εμπόριο","Αγροτική παραγωγή","Τουρισμός"], answer:0},
+{q:"Ποιος ήταν ο πρώτος δήμαρχος;", options:["Λουκάς Ράλλης","Αντώνιος Σάμιος","Νικόλαος Χριστοδούλου"], answer:0},
+{q:"Πού στεγάζεται το Βιομηχανικό Μουσείο;", options:["Παλαιό Σφαγείο","Παλαιό Τελωνείο","Παλαιό Χημείο"], answer:0},
+{q:"Ποια συνοικία κατοικήθηκε πρώτη;", options:["Βαπόρια","Ξηρόκαμπος","Φοίνικας"], answer:1},
+{q:"Ποιος λόγιος συνέβαλε;", options:["Νεόφυτος Βάμβας","Αδαμάντιος Κοραής","Ιωάννης Καποδίστριας"], answer:0},
+{q:"Ποια καθολική εκκλησία ξεχωρίζει;", options:["Αγ. Νικόλαος","Αγ. Γεώργιος","Ευαγγελίστρια"], answer:1},
+{q:"Τι χαρακτηρίζει την Ερμούπολη;", options:["Μεσαιωνική δομή","Νεοκλασικός χαρακτήρας","Λευκά σπίτια"], answer:1}
+];
+
+let current=0;
+let answers=[];
+
+function startQuiz(){
+  document.getElementById("lobby").style.display="none";
+  document.getElementById("quizArea").style.display="block";
+  showQuestion();
+}
+
+function showQuestion(){
+  let q=questions[current];
+  document.getElementById("progress").innerText=`Ερώτηση ${current+1} / ${questions.length}`;
+
+  let html=`<div class="question">${q.q}</div><div class="options">`;
+  q.options.forEach((opt,i)=>{
+    html+=`<label><input type="radio" name="q" value="${i}" onclick="enableNext()"><span>${opt}</span></label>`;
+  });
+  html+="</div>";
+
+  document.getElementById("quizBox").innerHTML=html;
+  document.getElementById("nextBtn").disabled=true;
+}
+
+function enableNext(){
+  document.getElementById("nextBtn").disabled=false;
+}
+
+function nextQuestion(){
+  let selected=document.querySelector('input[name="q"]:checked');
+  answers[current]=parseInt(selected.value);
+  current++;
+
+  if(current<questions.length){
+    showQuestion();
+  }else{
+    showResults();
+  }
+}
+
+function showResults(){
+  document.getElementById("nextBtn").style.display="none";
+
+  let score=0;
+  let html="";
+
+  questions.forEach((q,i)=>{
+    if(answers[i]==q.answer) score++;
+    else html+=`<p><b>Ερώτηση ${i+1}:</b> Σωστή: ${q.options[q.answer]}</p>`;
+  });
+
+  document.getElementById("quizBox").innerHTML="";
+  document.getElementById("result").innerHTML=
+    `<h2>Σκορ: ${score}/10</h2>` +
+    (html ? "<h4>Λάθη:</h4>"+html : "") +
+    `<br><button onclick="restartQuiz()">Ξαναπροσπάθησε</button>`;
+}
+
+function restartQuiz(){
+  current=0;
+  answers=[];
+  document.getElementById("result").innerHTML="";
+  document.getElementById("quizArea").style.display="none";
+  document.getElementById("lobby").style.display="block";
+  document.getElementById("nextBtn").style.display="inline-block";
+}
+</script>
+
+</body>
+</html>
